@@ -15,7 +15,6 @@
     "deploy:firestore-indexes": "npx firebase-tools deploy --only firestore:indexes"
   },
   "dependencies": {
-    "@iconify/react": "^6.0.2",
     "dotenv": "^17.2.3",
     "firebase-admin": "^13.6.1",
     "next": "16.1.6",

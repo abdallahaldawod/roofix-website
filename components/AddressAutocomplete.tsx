@@ -236,7 +236,7 @@ export default function AddressAutocomplete({
         <ul
           id={`${id}-listbox`}
           role="listbox"
-          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg"
+          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-[3px] border border-ink bg-white py-1 shadow-lg"
         >
           {loading && (
             <li className="px-4 py-2 text-sm text-neutral-500" role="option">
@@ -256,10 +256,10 @@ export default function AddressAutocomplete({
                 id={`${id}-option-${i}`}
                 role="option"
                 aria-selected={highlightIndex === i}
-                className={`cursor-pointer px-4 py-2 text-sm ${
+                className={`cursor-pointer px-4 py-3 ${
                   highlightIndex === i
-                    ? "bg-neutral-100 text-neutral-900"
-                    : "text-neutral-700 hover:bg-neutral-50"
+                    ? "bg-accent"
+                    : "hover:bg-accent"
                 }`}
                 onMouseDown={(e) => {
                   e.preventDefault();

@@ -10,6 +10,7 @@ import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/adm
 import type { Project, Service, Testimonial } from "@/lib/firestore-types";
 import type { PageContentMap, PageId } from "@/lib/page-content";
 import { getDefaultPageContent } from "@/lib/page-content";
+import { SERVICES } from "@/lib/services";
 
 const PROJECTS_COLLECTION = "projects";
 const SERVICES_COLLECTION = "services";
@@ -118,14 +119,14 @@ export const getProjects = cache(async (): Promise<Project[]> => {
   }
 });
 
-/** Active services only. */
+/** Active services only. Falls back to the built-in list when Firestore has none. */
 export const getServices = cache(async (): Promise<Service[]> => {
   try {
     const list = await getCollection<Service>(SERVICES_COLLECTION);
-    const arr = Array.isArray(list) ? list : [];
+    const arr = Array.isArray(list) && list.length > 0 ? list : SERVICES;
     return arr.filter((s) => (s as { active?: boolean }).active !== false);
   } catch {
-    return [];
+    return SERVICES;
   }
 });
 

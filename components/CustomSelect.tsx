@@ -87,12 +87,11 @@ export default function CustomSelect({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedby}
         aria-required={required}
-        className="mt-1 flex w-full items-center justify-between rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-left text-neutral-900 shadow-sm transition-colors focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none"
-        style={{ minHeight: "42px" }}
+        className="field flex! items-center justify-between text-left"
       >
-        <span className={isPlaceholder ? "text-sm text-neutral-500" : ""}>{displayValue}</span>
+        <span className={isPlaceholder ? "text-[#69727a]" : ""}>{displayValue}</span>
         <svg
-          className={`h-5 w-5 shrink-0 text-neutral-500 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`h-5 w-5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -103,18 +102,15 @@ export default function CustomSelect({
       {open && (
         <ul
           role="listbox"
-          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg"
-          style={{
-            boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-          }}
+          className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-[3px] border border-ink bg-white py-1 shadow-lg"
         >
           {options.map((opt, i) => (
             <li
               key={opt}
               role="option"
               aria-selected={value === opt}
-              className={`cursor-pointer px-4 py-2.5 text-sm text-neutral-900 ${
-                i === highlightedIndex ? "bg-[#FFF4CC]" : "hover:bg-[#FFF4CC]"
+              className={`cursor-pointer px-4 py-3 ${
+                i === highlightedIndex ? "bg-accent" : "hover:bg-accent"
               }`}
               onMouseEnter={() => setHighlightedIndex(i)}
               onMouseDown={(e) => {

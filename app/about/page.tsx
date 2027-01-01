@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import CTAButton from "@/components/CTAButton";
-import TrackedPhoneLink from "@/components/TrackedPhoneLink";
+import Image from "next/image";
+import PageHero from "@/components/PageHero";
+import QuoteBand from "@/components/QuoteBand";
 import { getPageContent } from "@/lib/data";
 import type { AboutContent } from "@/lib/page-content";
 
@@ -20,73 +21,48 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://roofix.com.au/about" },
 };
 
+const H2 = "display text-[clamp(2rem,4.2vw,3.5rem)]";
+
 export default async function AboutPage() {
   const content = (await getPageContent("about")) as AboutContent;
+  const [lead, ...rest] = content.whoWeAreParagraphs;
   return (
     <>
-      <section className="bg-neutral-900 px-4 py-16 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            {content.heroTitle}
-          </h1>
-          <p className="mt-4 text-neutral-300">
-            {content.heroSubline}
-          </p>
+      <PageHero
+        title={content.heroTitle}
+        intro={content.heroSubline}
+        picture={<Image src="/hero-house.png" alt="" width={2000} height={1335} sizes="(min-width: 768px) 46vw, 100vw" priority className="object-[30%_60%]" />}
+      />
+
+      <section className="band">
+        <div className="wrap">
+          <h2 className={H2}>{content.whoWeAreTitle}</h2>
+          <div className="mt-8 grid gap-8 lg:grid-cols-[3fr_2fr] lg:gap-20">
+            <p className="text-2xl font-semibold leading-snug md:text-3xl">{lead}</p>
+            <div className="space-y-5 text-lg leading-relaxed text-slate">
+              {rest.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="text-2xl font-bold text-neutral-900">
-            {content.whoWeAreTitle}
-          </h2>
-          {content.whoWeAreParagraphs.map((p, i) => (
-            <p key={i} className="mt-4 text-neutral-600">
-              {p}
-            </p>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-neutral-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="text-center text-2xl font-bold text-neutral-900">
-            {content.valuesTitle}
-          </h2>
-          <div className="mt-10 grid gap-8 sm:grid-cols-3">
+      <section className="band bg-ink pb-[clamp(7rem,14vw,13rem)] text-white">
+        <div className="wrap">
+          <h2 className={H2}>{content.valuesTitle}</h2>
+          <dl className="mt-10">
             {content.values.map((v) => (
-              <div
-                key={v.title}
-                className="rounded-xl border border-neutral-200 bg-white p-6 text-center"
-              >
-                <h3 className="font-semibold text-neutral-900">{v.title}</h3>
-                <p className="mt-2 text-sm text-neutral-600">{v.description}</p>
+              <div key={v.title} className="grid gap-2 border-t border-neutral-600 py-7 md:grid-cols-[2fr_3fr] md:items-baseline">
+                <dt className="display text-3xl text-accent md:text-4xl">{v.title}</dt>
+                <dd className="max-w-[36rem] text-lg leading-relaxed text-neutral-200">{v.description}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      <section className="bg-white px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-2xl font-bold text-neutral-900">
-            {content.ctaTitle}
-          </h2>
-          <p className="mt-4 text-neutral-600">
-            {content.ctaSubline}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <CTAButton href="/contact" label="Get a free quote" trackQuoteLocation="about" />
-            <TrackedPhoneLink
-              href={`tel:${content.phone.replace(/\s/g, "")}`}
-              location="about"
-              className="inline-flex items-center justify-center rounded-lg border-2 border-accent px-5 py-2.5 text-sm font-semibold text-accent hover:bg-accent-light"
-            >
-              Call {content.phone}
-            </TrackedPhoneLink>
-          </div>
-        </div>
-      </section>
+      <QuoteBand title={content.ctaTitle} text={content.ctaSubline} phone={content.phone} location="about" />
     </>
   );
 }

@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import CTAButton from "@/components/CTAButton";
+import PageHero from "@/components/PageHero";
+import QuoteBand from "@/components/QuoteBand";
+import ServiceArt, { artForService } from "@/components/ServiceArt";
+import TrackedPhoneLink from "@/components/TrackedPhoneLink";
 import ServiceCard from "@/components/ServiceCard";
 import { getServiceBySlug, getServices } from "@/lib/data";
 
@@ -75,59 +79,45 @@ async function ServicePageContent({ slug }: { slug: string }) {
     otherServices = [];
   }
 
+  const [lead, ...rest] = content;
+
   return (
     <>
-      <section className="bg-neutral-900 px-4 py-16 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            {title}
-          </h1>
-          <p className="mt-4 text-neutral-300">{description}</p>
-        </div>
-      </section>
+      <PageHero title={title} intro={description} picture={<ServiceArt kind={artForService(slug, service.icon)} />}>
+        <CTAButton href="/contact" label="Get a free quote" variant="ink" trackQuoteLocation="service_detail" />
+        <TrackedPhoneLink href="tel:0497777755" location="service_detail" className="btn btn-line">
+          Call 0497 777 755
+        </TrackedPhoneLink>
+      </PageHero>
 
-      <section className="bg-white px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-3xl">
-          <div className="prose prose-neutral max-w-none">
-            {content.map((paragraph, i) => (
-              <p key={i} className="mt-4 text-left text-neutral-600 first:mt-0">
-                {paragraph}
-              </p>
-            ))}
+      {lead && (
+        <section className="band">
+          <div className="wrap grid gap-8 lg:grid-cols-[3fr_2fr] lg:gap-20">
+            <p className="text-2xl font-semibold leading-snug md:text-3xl">{lead}</p>
+            <div className="space-y-5 text-lg leading-relaxed text-slate">
+              {rest.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
           </div>
-          <div className="mt-10">
-            <CTAButton href="/contact" label="Get a free quote" trackQuoteLocation="service_detail" />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="bg-neutral-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="text-center text-2xl font-bold text-neutral-900 sm:text-3xl">
-            Other services
-          </h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {otherServices.map((s) => (
-              <ServiceCard
-                key={s.slug}
-                title={typeof s.title === "string" ? s.title : "Service"}
-                description={typeof s.description === "string" ? s.description : ""}
-                href={`/services/${s.slug}`}
-                slug={s.slug}
-                icon={s.icon}
-              />
-            ))}
+      {otherServices.length > 0 && (
+        <section className="band bg-zinc pb-[clamp(7rem,14vw,13rem)]">
+          <div className="wrap">
+            <h2 className="display text-[clamp(2rem,4.2vw,3.5rem)]">Other Services</h2>
+            <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {otherServices.slice(0, 3).map((s) => (
+                <ServiceCard key={s.slug} title={s.title} description={s.description ?? ""} slug={s.slug} icon={s.icon} />
+              ))}
+            </div>
+            <Link href="/services" className="link mt-12 inline-block">View all services</Link>
           </div>
-          <div className="mt-10 text-center">
-            <Link
-              href="/services"
-              className="text-sm font-semibold text-neutral-600 hover:text-neutral-900"
-            >
-              View all services
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      <QuoteBand title="Ready for a Free Quote?" text="No obligation. We inspect, then quote in writing." location="service_detail_cta" />
     </>
   );
 }

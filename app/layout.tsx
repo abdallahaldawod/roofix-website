@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -9,14 +9,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 const BASE_URL = "https://roofix.com.au";
@@ -81,12 +77,12 @@ export default async function RootLayout({
   return (
     <html lang="en-AU">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}
+        className={`${archivo.variable} flex min-h-dvh flex-col antialiased`}
       >
         {GA4_ID && <GA4Script gaId={GA4_ID} />}
         <ScrollToTop />
         <Header />
-        <main className="min-h-screen mb-0">{children}</main>
+        <main className="flex-1">{children}</main>
         <Footer />
       </body>
     </html>
