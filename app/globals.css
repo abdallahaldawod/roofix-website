@@ -1,169 +1,119 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Yellow comes from the logo; the rest are roof-sheet greys.
+ * Yellow is a surface colour: never use it for text on a white background.
+ */
 :root {
-  --background: #fafafa;
-  --foreground: #1a1a1a;
-  --accent: #FFBC00;
-  --accent-hover: #E5A900;
-  --accent-light: #FFF4CC;
-  --accent-muted: #FFE066;
-  --muted: #525252;
-  --border: #e5e5e5;
+  --ink: #16181b;
+  --slate: #4b5258;
+  --zinc: #eceff0;
+  --line: #d5dadd;
+  --accent: #ffbc00;
+  --accent-hover: #f0ae00;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-zinc: var(--zinc);
+  --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-light: var(--accent-light);
-  --color-accent-muted: var(--accent-muted);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
-
-/* Mobile-friendly: prevent horizontal scroll, consistent text sizing on zoom */
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  overflow-x: hidden;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  overflow-x: clip;
 }
 
-/* Accent color utilities (guaranteed visibility) */
-.btn-accent {
-  background-color: #FFBC00;
-  color: #1a1a1a;
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
-.btn-accent:hover {
-  background-color: #E5A900;
-}
-.btn-accent-outline {
-  border: 2px solid #FFBC00;
-  color: #FFBC00;
-}
-.btn-accent-outline:hover {
-  background-color: #FFF4CC;
+.on-dark :focus-visible {
+  outline-color: var(--accent);
 }
 
-/* Form select dropdowns – match site design */
-select.form-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23525252' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 1.25rem 1.25rem;
-  padding-right: 2.5rem;
-}
-
-select.form-select:focus {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23FFBC00' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
-}
-
-/* Address autocomplete dropdown is rendered by AddressAutocomplete (calls /api/places/* only). */
-
-/* Control-centre analytics: subtle animation when metric values update */
-@keyframes analytics-value {
-  0% {
-    opacity: 0.6;
-    transform: scale(0.98);
+@layer components {
+  /* Wide, heavy headings echo the squared lettering in the logo. */
+  .display {
+    font-stretch: 116%;
+    font-weight: 750;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  100% {
-    opacity: 1;
-    transform: scale(1);
+  .wrap {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: max(1.25rem, 4vw);
   }
-}
-.animate-analytics-value {
-  animation: analytics-value 0.35s ease-out;
+  .band {
+    padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  }
+  .btn {
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 3px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 650;
+    text-align: center;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .btn-accent { background: var(--accent); color: var(--ink); }
+  .btn-accent:hover { background: var(--accent-hover); }
+  .btn-ink { background: var(--ink); color: #fff; }
+  .btn-ink:hover { background: #33383d; }
+  .btn-line { box-shadow: inset 0 0 0 2px currentColor; }
+  .btn-line:hover { background: rgb(22 24 27 / 0.08); }
+  .link {
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  .link:hover { text-decoration-color: var(--ink); }
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.375rem;
+    border: 1px solid #8b949b;
+    border-radius: 3px;
+    background: #fff;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .field::placeholder { color: #69727a; }
+  .field:focus { outline: 3px solid var(--accent); outline-offset: 0; border-color: var(--ink); }
+  .field[aria-invalid="true"] { border-color: #b42318; }
+  /* Low gable along the top edge, the pitch of the roof in the logo. */
+  .gable { clip-path: polygon(0 var(--rise), 50% 0, 100% var(--rise), 100% 100%, 0 100%); --rise: clamp(2rem, 5vw, 5rem); }
 }
 
-/* Control-centre summary card value loading skeleton (shimmer) */
-@keyframes analytics-value-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-.analytics-value-skeleton {
-  height: 2rem;
-  width: 5rem;
-  max-width: 100%;
-  border-radius: 0.375rem;
-  background: linear-gradient(
-    90deg,
-    #e5e5e5 0%,
-    #e5e5e5 30%,
-    #fafafa 50%,
-    #e5e5e5 70%,
-    #e5e5e5 100%
-  );
-  background-size: 200% 100%;
-  animation: analytics-value-shimmer 1.4s ease-in-out infinite;
-}
-
-/* Shimmer for any updating field (lines, chart block) */
-.analytics-shimmer {
-  border-radius: 0.375rem;
-  background: linear-gradient(
-    90deg,
-    #e5e5e5 0%,
-    #e5e5e5 30%,
-    #fafafa 50%,
-    #e5e5e5 70%,
-    #e5e5e5 100%
-  );
-  background-size: 200% 100%;
-  animation: analytics-value-shimmer 1.4s ease-in-out infinite;
-}
-.analytics-line-skeleton {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.analytics-line-skeleton .analytics-shimmer:first-child {
-  flex: 1;
-  min-width: 0;
-  height: 1rem;
-}
-.analytics-line-skeleton .analytics-shimmer:last-child {
-  width: 3rem;
-  height: 1rem;
-  flex-shrink: 0;
-}
-.analytics-chart-skeleton {
-  width: 100%;
-  height: 100%;
-  min-height: 18rem;
-  border-radius: 0.5rem;
-  background: linear-gradient(
-    90deg,
-    #e5e5e5 0%,
-    #e5e5e5 30%,
-    #fafafa 50%,
-    #e5e5e5 70%,
-    #e5e5e5 100%
-  );
-  background-size: 200% 100%;
-  animation: analytics-value-shimmer 1.4s ease-in-out infinite;
+/* Raked left edge for hero pictures. */
+@utility rake {
+  clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
 }
 
 /* Contact form success: animated tick (draws after success block appears) */
 @keyframes contact-tick-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
+  to { stroke-dashoffset: 0; }
 }
 .contact-success-tick {
   stroke-dasharray: 24;
@@ -171,22 +121,7 @@ select.form-select:focus {
   animation: contact-tick-draw 0.45s ease-out 0.35s forwards;
 }
 
-/* PWA / notched devices: safe-area insets (use with viewport-fit: cover) */
-.safe-top {
-  padding-top: env(safe-area-inset-top, 0);
-}
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-.safe-left {
-  padding-left: env(safe-area-inset-left, 0);
-}
-.safe-right {
-  padding-right: env(safe-area-inset-right, 0);
-}
-
-/* Touch-friendly: minimum 44px tap target (control-centre mobile) */
-.tap-target {
-  min-height: 44px;
-  min-width: 44px;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }

@@ -1,73 +1,16 @@
 import Link from "next/link";
-import { AppIcon } from "@/components/ui/AppIcon";
-import { getServiceIconifyName } from "@/lib/service-icons";
-import type { ServiceIcon } from "@/lib/firestore-types";
+import ServiceArt, { artForService } from "@/components/ServiceArt";
 
-type ServiceCardProps = {
-  title: string;
-  description: string;
-  href?: string | null;
-  /** When provided, overrides icon with a slug-specific Iconify name. */
-  slug?: string;
-  /** Firestore icon (roof, gutter, repair, etc.); used when slug has no override. */
-  icon?: ServiceIcon | string;
-};
+type ServiceCardProps = { title: string; description: string; slug: string; icon?: string };
 
-const SLUG_ICON_OVERRIDE: Record<string, string> = {
-  "new-roof": "lucide:house-plus",
-  "re-roof": "lucide:refresh-cw",
-  "roof-restoration": "lucide:sparkles",
-  gutters: "lucide:droplets",
-  repairs: "lucide:wrench",
-  inspections: "lucide:clipboard-check",
-};
-
-const DEFAULT_ICONIFY = "lucide:house-plus";
-
-function getIconifyName(slug?: string, icon?: ServiceIcon | string): string {
-  if (slug && SLUG_ICON_OVERRIDE[slug]) return SLUG_ICON_OVERRIDE[slug];
-  if (icon && typeof icon === "string") return getServiceIconifyName(icon);
-  return DEFAULT_ICONIFY;
-}
-
-export default function ServiceCard({
-  title,
-  description,
-  href,
-  slug,
-  icon,
-}: ServiceCardProps) {
-  const showLearnMore = typeof href === "string" && href.length > 0;
-  const iconifyName = getIconifyName(slug, icon);
-
-  const content = (
-    <>
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-neutral-200 text-accent shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
-        <AppIcon name={iconifyName} size={24} className="text-accent" />
+export default function ServiceCard({ title, description, slug, icon }: ServiceCardProps) {
+  return (
+    <Link href={`/services/${slug}`} className="group grid grid-cols-[7.5rem_1fr] gap-x-5 sm:flex sm:flex-col">
+      <div className="row-span-2 aspect-square self-start overflow-hidden sm:aspect-[4/3] sm:self-stretch rounded-[3px]">
+        <ServiceArt kind={artForService(slug, icon)} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
       </div>
-      <h3 className="text-lg font-semibold text-neutral-900">{title}</h3>
-      <p className="text-sm text-neutral-600">{description}</p>
-      {showLearnMore && (
-        <span className="mt-2 inline-flex items-center text-sm font-medium text-accent">
-          Learn more
-          <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </span>
-      )}
-    </>
+      <h3 className="display text-xl sm:mt-5 sm:text-2xl decoration-accent decoration-4 underline-offset-[6px] group-hover:underline">{title}</h3>
+      <p className="mt-1.5 max-w-[26rem] leading-relaxed text-slate">{description}</p>
+    </Link>
   );
-
-  const className =
-    "group flex flex-col rounded-xl border border-neutral-200 bg-white p-6 text-left shadow-sm transition-shadow hover:shadow-md";
-
-  if (showLearnMore && href) {
-    return (
-      <Link href={href} className={className}>
-        {content}
-      </Link>
-    );
-  }
-
-  return <div className={className}>{content}</div>;
 }

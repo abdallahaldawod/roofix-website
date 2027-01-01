@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -9,14 +9,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 const BASE_URL = "https://roofix.com.au";
@@ -61,8 +57,10 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-import { headers } from "next/headers";
-import LayoutSwitcher from "@/components/LayoutSwitcher";
+import { connection } from "next/server";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import ScrollToTop from "@/components/ScrollToTop";
 import GA4Script from "@/components/GA4Script";
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID;
@@ -72,18 +70,20 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headersList = await headers();
-  const isControlCentre = headersList.get("x-is-control-centre") === "1";
-  const host = (headersList.get("x-forwarded-host") ?? headersList.get("host") ?? "").split(",")[0].trim().toLowerCase();
-  const isAdminHost = host.includes("admin.roofix") || host === "admin.roofix.com.au";
+  // Render per request: Firestore credentials exist only at runtime, so pages
+  // prerendered at build time would be missing their projects and services.
+  await connection();
 
   return (
     <html lang="en-AU">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}
+        className={`${archivo.variable} flex min-h-dvh flex-col antialiased`}
       >
-        {!isControlCentre && !isAdminHost && GA4_ID && <GA4Script gaId={GA4_ID} />}
-        <LayoutSwitcher isControlCentre={isControlCentre}>{children}</LayoutSwitcher>
+        {GA4_ID && <GA4Script gaId={GA4_ID} />}
+        <ScrollToTop />
+        <Header />
+        <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );

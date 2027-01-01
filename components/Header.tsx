@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import CTAButton from "./CTAButton";
 import TrackedPhoneLink from "./TrackedPhoneLink";
 
 const PHONE = "0497 777 755";
+const PHONE_HREF = "tel:0497777755";
 
 const navLinks = [
   { href: "/services", label: "Services" },
@@ -15,127 +17,86 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
-const SCROLL_THRESHOLD = 50;
-
 export default function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
-    onScroll(); // run once for SSR / initial scroll position
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
-        scrolled ? "border-b border-neutral-200 bg-white" : "bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:min-h-20 sm:px-6 lg:px-8">
-        <Link href="/home" className="flex shrink-0 items-center gap-2">
-          <Image
-            src="/logo.png"
-            alt="Roofix - Roofing & Gutters"
-            width={200}
-            height={100}
-            className="h-16 w-auto sm:h-20"
-            priority
-          />
-        </Link>
+    <>
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
+        <div className="wrap flex h-[4.5rem] items-center justify-between gap-6 lg:h-[5.5rem]">
+          <Link href="/home" className="shrink-0" onClick={() => setOpen(false)}>
+            <Image src="/logo-mark.png" alt="Roofix Roofing & Gutters, home" width={1000} height={304} sizes="200px" className="h-11 w-auto lg:h-14" priority />
+          </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main">
-          {navLinks.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`text-sm font-medium transition-colors ${
-                scrolled
-                  ? "text-neutral-600 hover:text-neutral-900"
-                  : "text-neutral-900 hover:text-neutral-900"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-4 md:flex">
-          <TrackedPhoneLink
-            href={`tel:${PHONE.replace(/\s/g, "")}`}
-            location="header"
-            className={`text-sm font-semibold transition-colors hover:text-accent ${
-              scrolled ? "text-neutral-700" : "text-neutral-900"
-            }`}
-          >
-            {PHONE}
-          </TrackedPhoneLink>
-          <CTAButton href="/contact" label="Get a Free Quote" trackQuoteLocation="header" />
-        </div>
-
-        <div className="flex items-center gap-1 md:hidden">
-          <TrackedPhoneLink
-            href={`tel:${PHONE.replace(/\s/g, "")}`}
-            location="header_mobile"
-            className="inline-flex h-11 min-h-[44px] w-11 min-w-[44px] shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 hover:text-accent active:bg-neutral-200"
-            aria-label={`Call ${PHONE}`}
-          >
-            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-            </svg>
-          </TrackedPhoneLink>
-          <CTAButton href="/contact" label="Get a Free Quote" trackQuoteLocation="header_mobile" />
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="inline-flex h-11 min-h-[44px] w-11 min-w-[44px] shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100 active:bg-neutral-200"
-            aria-expanded={mobileOpen}
-            aria-label="Toggle menu"
-          >
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            {mobileOpen ? (
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            ) : (
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            )}
-          </svg>
-          </button>
-        </div>
-      </div>
-
-      {mobileOpen && (
-        <div className="border-t border-neutral-200 bg-white px-4 py-4 md:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Mobile">
+          <nav className="hidden items-center gap-8 lg:flex" aria-label="Main">
             {navLinks.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                onClick={() => setMobileOpen(false)}
-                className="min-h-[44px] rounded-lg px-3 py-3 text-sm font-medium text-neutral-700 hover:bg-neutral-100 active:bg-neutral-100 flex items-center"
+                aria-current={isCurrent(href) ? "page" : undefined}
+                className={`py-2 font-semibold ${isCurrent(href) ? "link" : "decoration-accent decoration-[3px] underline-offset-[6px] hover:underline"}`}
               >
                 {label}
               </Link>
             ))}
           </nav>
+
+          <div className="flex items-center gap-5">
+            <TrackedPhoneLink href={PHONE_HREF} location="header" className="hidden py-2 text-lg font-bold tabular-nums sm:block">
+              {PHONE}
+            </TrackedPhoneLink>
+            <CTAButton href="/contact" label="Get a free quote" trackQuoteLocation="header" className="hidden lg:inline-flex" />
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              className="-mr-2 inline-flex min-h-11 items-center gap-2 px-2 font-semibold lg:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+            >
+              {open ? "Close" : "Menu"}
+              <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden>
+                <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 7h18M3 17h18"} />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {open && (
+          <nav id="mobile-menu" className="absolute inset-x-0 top-full border-b border-line bg-white shadow-lg lg:hidden" aria-label="Mobile">
+            {navLinks.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                aria-current={isCurrent(href) ? "page" : undefined}
+                className={`display block border-t border-line px-5 py-4 text-2xl ${isCurrent(href) ? "bg-accent" : ""}`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </header>
+
+      {/* Call and quote stay in reach on phones, except on the form itself. */}
+      {pathname !== "/contact" && (
+        <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 bg-ink pb-[env(safe-area-inset-bottom)] text-white md:hidden">
+          <TrackedPhoneLink href={PHONE_HREF} location="header_mobile" className="flex min-h-14 items-center justify-center font-semibold">
+            Call now
+          </TrackedPhoneLink>
+          <CTAButton href="/contact" label="Free quote" trackQuoteLocation="header_mobile" className="min-h-14 rounded-none" />
         </div>
       )}
-    </header>
+    </>
   );
 }

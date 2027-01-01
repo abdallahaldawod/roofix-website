@@ -1,53 +1,28 @@
+import Image from "next/image";
 import { getProjects, getProjectFilterCategories } from "@/lib/data";
+import PageHero from "@/components/PageHero";
 import ProjectsSection from "@/components/ProjectsSection";
-import { DEFAULT_PROJECTS } from "@/lib/default-projects";
+import QuoteBand from "@/components/QuoteBand";
+import { toProjectItems } from "@/lib/default-projects";
 
 export const revalidate = 300;
 
 export default async function ProjectsPage() {
-  const [list, filterCategories] = await Promise.all([
-    getProjects(),
-    getProjectFilterCategories(),
-  ]);
-  const projects = list.length > 0
-    ? list.map((p) => ({
-        id: p.id ?? "",
-        title: p.title,
-        category: p.category,
-        suburb: p.suburb,
-        imageUrl: p.imageUrls?.[0],
-      }))
-    : DEFAULT_PROJECTS.map((p, i) => ({
-        id: `default-${i}`,
-        title: p.title,
-        category: p.category,
-        suburb: p.suburb,
-        imageUrl: undefined,
-      }));
+  const [list, filterCategories] = await Promise.all([getProjects(), getProjectFilterCategories()]);
 
   return (
     <>
-      <section className="bg-neutral-900 px-4 py-16 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Our Projects
-          </h1>
-          <p className="mt-4 text-neutral-300">
-            A selection of our roofing and gutter work across Sydney and
-            surrounds.
-          </p>
+      <PageHero
+        title="Our Projects"
+        intro="A selection of our roofing and gutter work across Sydney and surrounds."
+        picture={<Image src="/hero-house.png" alt="" width={2000} height={1335} sizes="(min-width: 768px) 46vw, 100vw" priority className="object-[70%_60%]" />}
+      />
+      <section className="band pb-[clamp(7rem,14vw,13rem)]">
+        <div className="wrap">
+          <ProjectsSection projects={toProjectItems(list)} filterCategories={filterCategories} />
         </div>
       </section>
-
-      <section className="bg-neutral-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <ProjectsSection
-            projects={projects}
-            showFilter
-            filterCategories={filterCategories}
-          />
-        </div>
-      </section>
+      <QuoteBand title="Planning something similar?" text="Get a clear written quote for your roof." location="projects" />
     </>
   );
 }

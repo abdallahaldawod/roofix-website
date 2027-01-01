@@ -6,11 +6,7 @@
 runConfig:
   minInstances: 0
 
-# Playwright: install Chromium during build (see package.json build script) and use same path at runtime.
 env:
-  - variable: PLAYWRIGHT_BROWSERS_PATH
-    value: ".playwright-browsers"
-    availability: [BUILD, RUNTIME]
   # --- Contact form (Resend, default sender only — no custom domain) ---
   - variable: RESEND_API_KEY
     secret: RESEND_API_KEY
@@ -26,7 +22,7 @@ env:
     secret: GOOGLE_PLACES_API_KEY
     availability: [BUILD, RUNTIME]
 
-  # --- Firebase (server: Firestore read; client: auth, Firestore write, Storage) ---
+  # --- Firebase (server: page content and saved enquiries) ---
   - variable: FIREBASE_PROJECT_ID
     value: "roofix-768a5"
     availability: [BUILD, RUNTIME]
@@ -34,36 +30,7 @@ env:
     secret: FIREBASE_SERVICE_ACCOUNT_KEY
     availability: [RUNTIME]
 
-  # Client config (must be available at BUILD for Next.js public env).
-  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
-    secret: NEXT_PUBLIC_FIREBASE_API_KEY
-    availability: [BUILD, RUNTIME]
-  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-    value: "roofix-768a5.firebaseapp.com"
-    availability: [BUILD, RUNTIME]
-  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
-    value: "roofix-768a5"
-    availability: [BUILD, RUNTIME]
-  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-    value: "roofix-768a5.appspot.com"
-    availability: [BUILD, RUNTIME]
-  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
-    secret: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
-    availability: [BUILD, RUNTIME]
-  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
-    secret: NEXT_PUBLIC_FIREBASE_APP_ID
-    availability: [BUILD, RUNTIME]
-
-  # Control centre only on admin subdomain (middleware uses this to rewrite / → /control-centre).
-  - variable: NEXT_PUBLIC_ADMIN_HOST
-    value: "admin.roofix.com.au"
-    availability: [BUILD, RUNTIME]
-
-  # --- Public site: GA4. Control-centre /analytics uses custom dashboard (GA4 Data API). ---
+  # --- Public site: GA4 ---
   - variable: NEXT_PUBLIC_GA4_ID
     value: "G-BXHK1W0M5L"
     availability: [BUILD, RUNTIME]
-  # Numeric GA4 Property ID for /control-centre/analytics. GA4 Admin → Property settings. Service account must have Viewer access; enable Google Analytics Data API.
-  - variable: GA4_PROPERTY_ID
-    value: "490255441"
-    availability: [RUNTIME]

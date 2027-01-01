@@ -31,46 +31,20 @@ To use the **contact form** (email) and **address autocomplete** locally:
    - **CONTACT_FORM_FROM_EMAIL** (optional) — sender address; if omitted, Resend’s test sender is used (you can only send to your Resend account email).
 3. Restart the dev server after changing `.env.local`.
 
-### Admin panel (Control Centre)
+### Content and enquiries
 
-The site has a hidden admin panel at **/control-centre** (not linked from the public site) for managing projects, services, and testimonials.
+There is no admin panel. Projects, services, testimonials and page text live in Firestore, and are edited in the [Firebase console](https://console.firebase.google.com/):
 
-**Folder structure (relevant to admin + Firebase):**
+| Collection | What it holds |
+|---|---|
+| `projects`, `services`, `testimonials` | One document per item. Field names are in `lib/firestore-types.ts`. |
+| `pages` | Text for `home`, `about` and `contact`. Fields are in `lib/page-content.ts`. |
+| `config/projectFilters` | Filter tabs on /projects. |
+| `incoming_leads` | A copy of every contact form enquiry. |
 
-```
-app/
-  control-centre/           # Admin UI (no header/footer from main site)
-    layout.tsx              # Auth guard + conditional dashboard layout
-    page.tsx                 # Dashboard home
-    login/page.tsx           # Email/password login
-    projects/page.tsx        # CRUD + image upload for projects
-    services/page.tsx        # CRUD for services
-    testimonials/page.tsx    # CRUD for testimonials
-    auth-guard.tsx           # Redirects unauthenticated / non-admin to login
-    control-centre-wrapper.tsx
-    dashboard-layout.tsx     # Sidebar nav
-    use-auth.ts              # Firebase Auth + Firestore users/{uid}.role
-lib/
-  firebase/
-    client.ts                # Browser: auth, Firestore, Storage (NEXT_PUBLIC_*)
-    admin.ts                 # Server: Firestore read (FIREBASE_SERVICE_ACCOUNT_KEY)
-    upload.ts                # Upload image to Storage, return URL
-  data.ts                    # Server-only: getProjects, getServices, getTestimonials (read-only)
-  firestore-types.ts         # Project, Service, Testimonial, UserDoc
-firestore.rules              # Public read; write only if users/{uid}.role == "admin"
-storage.rules                # Read all; write if request.auth != null (content/*)
-```
+Changes show on the site within about 5 minutes. Project images go in Firebase Storage under `content/projects/`.
 
-**Firebase setup:**
-
-1. **Firebase Console**: Create a project, enable **Authentication** (Email/Password), **Firestore**, and **Storage**.
-2. **Firestore**: Create collections `projects`, `services`, `testimonials`, and `users`. For each admin user, add a document in `users` with document ID = their Firebase Auth UID and fields: `email`, `role: "admin"`.
-3. **Deploy rules**: `firebase deploy --only firestore:rules` and `firebase deploy --only storage`.
-4. **Env**: Copy `.env.local.example` and set `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT_KEY` (server), and all `NEXT_PUBLIC_FIREBASE_*` (client) from Project settings → General and Service accounts.
-
-**Auth guard:** Only signed-in users with `users/{uid}.role === "admin"` can access `/control-centre`. Login is Email/Password; role is read from Firestore `users` (each user can read their own doc via rules).
-
-**Image upload:** In the Projects CRUD form, images are uploaded to Firebase Storage under `content/projects/` and the returned URLs are stored in the project’s `imageUrls` array in Firestore.
+The server needs `FIREBASE_PROJECT_ID` and `FIREBASE_SERVICE_ACCOUNT_KEY` (see `.env.local.example`). Without them the site shows its built-in fallback content.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

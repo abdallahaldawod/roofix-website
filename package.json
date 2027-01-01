@@ -6,45 +6,32 @@
     "dev": "next dev -p 3000",
     "dev:fresh": "rm -rf .next && next dev -p 3000",
     "dev:webpack": "next dev -p 3000 --webpack",
-    "build": "npx playwright install chromium && next build",
+    "build": "next build",
     "start": "next start -p 3000",
     "start~npm": "next start -p 3000",
     "lint": "eslint",
     "deploy:storage": "npx firebase-tools deploy --only storage",
     "deploy:rules": "npx firebase-tools deploy --only firestore,storage",
-    "deploy:firestore-indexes": "npx firebase-tools deploy --only firestore:indexes",
-    "lead-scan": "tsx scripts/run-lead-scan.ts",
-    "bootstrap-hipages-auth": "tsx scripts/bootstrap-hipages-auth.ts",
-    "scanner-worker": "tsx scripts/scanner-worker.ts",
-    "scanner-pm2-watch": "tsx scripts/scanner-pm2-watch.ts"
+    "deploy:firestore-indexes": "npx firebase-tools deploy --only firestore:indexes"
   },
   "dependencies": {
-    "@google-analytics/data": "^5.2.1",
-    "@iconify/react": "^6.0.2",
     "dotenv": "^17.2.3",
-    "firebase": "^12.8.0",
     "firebase-admin": "^13.6.1",
-    "lucide-react": "^0.563.0",
     "next": "16.1.6",
-    "playwright": "^1.49.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "recharts": "^3.7.0",
-    "resend": "^6.9.1",
-    "web-push": "^3.6.7"
+    "resend": "^6.9.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/web-push": "^3.6.4",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "png-to-ico": "^2.1.1",
     "sharp": "^0.33.5",
     "tailwindcss": "^4",
-    "tsx": "^4.19.0",
     "typescript": "^5"
   }
 }

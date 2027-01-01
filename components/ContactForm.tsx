@@ -46,9 +46,9 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full min-h-[44px] rounded-lg btn-accent disabled:opacity-50 sm:w-auto px-5 py-2.5 font-semibold active:scale-[0.98]"
+      className="btn btn-accent w-full disabled:opacity-50 sm:w-auto sm:px-10"
     >
-      {pending ? "Sending…" : "Send message"}
+      {pending ? "Sending…" : "Send request"}
     </button>
   );
 }
@@ -130,32 +130,16 @@ export default function ContactForm(props?: ContactFormProps) {
   }
 
   const successBlock = (
-    <div
-      className={`relative w-full overflow-hidden rounded-xl border border-emerald-200/80 bg-gradient-to-b from-emerald-50/90 to-white p-4 shadow-sm sm:p-5 transition-all duration-300 ease-out origin-top ${
-        successMounted ? "scale-100 opacity-100" : "scale-95 opacity-0"
-      }`}
-    >
-      <div className="absolute right-0 top-0 h-20 w-20 translate-x-5 -translate-y-5 rounded-full bg-emerald-100/60" aria-hidden />
-      <div className="relative text-left">
-        <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-md shadow-emerald-500/25">
-          <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
-            <path className="contact-success-tick" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <h3 className="text-base font-bold tracking-tight text-neutral-900 sm:text-lg">
-          Message sent
-        </h3>
-        <p className="mt-1 text-sm leading-snug text-neutral-600">
-          Thanks for getting in touch. We&apos;ll get back to you within 24 hours.
-        </p>
-        <p className="mt-1.5 text-xs text-neutral-500">
-          Need a quicker response? Call us on{" "}
-          <TrackedPhoneLink href="tel:0497777755" location="contact_success" className="font-semibold text-emerald-600 hover:text-emerald-700 hover:underline">
-            0497 777 755
-          </TrackedPhoneLink>
-          .
-        </p>
-      </div>
+    <div role="status" className={`bg-zinc p-8 transition-opacity duration-300 ${successMounted ? "opacity-100" : "opacity-0"}`}>
+      <svg className="h-14 w-14 rounded-[3px] bg-accent p-3" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24" aria-hidden>
+        <path className="contact-success-tick" d="M5 13l4 4L19 7" />
+      </svg>
+      <h3 className="display mt-5 text-2xl">Request sent</h3>
+      <p className="mt-2 text-lg text-slate">Thanks for getting in touch. We&apos;ll get back to you within 24 hours.</p>
+      <p className="mt-4">
+        Need a quicker response? Call{" "}
+        <TrackedPhoneLink href="tel:0497777755" location="contact_success" className="link">0497 777 755</TrackedPhoneLink>
+      </p>
     </div>
   );
 
@@ -163,15 +147,15 @@ export default function ContactForm(props?: ContactFormProps) {
 
   return (
     <div className={`overflow-hidden transition-all duration-500 ease-out ${phase === "exiting" ? "max-h-0 opacity-0" : "max-h-[2000px] opacity-100"}`}>
-      <form action={formAction} noValidate className="space-y-3" autoComplete="nope">
+      <form action={formAction} noValidate className="space-y-5" autoComplete="nope">
       {state.error && (
-        <div className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+        <div className="rounded-[3px] bg-[#fdecea] px-4 py-3 font-semibold text-[#b42318]" role="alert">
           {state.error}
         </div>
       )}
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-neutral-700">
-          Name <span className="text-red-500">*</span>
+        <label htmlFor="name" className="block font-semibold">
+          Name
         </label>
         <input
           id="name"
@@ -189,7 +173,7 @@ export default function ContactForm(props?: ContactFormProps) {
             setName(e.target.value);
             clearFieldError("name");
           }}
-          className="mt-0.5 block w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 shadow-sm placeholder:text-sm focus:border-accent focus:ring-1 focus:ring-accent"
+          className="field"
           aria-invalid={!!fieldErrors?.name}
           aria-describedby={fieldErrors?.name ? "name-error" : undefined}
         />
@@ -197,10 +181,10 @@ export default function ContactForm(props?: ContactFormProps) {
           <FieldError id="name-error" message={fieldErrors.name} />
         )}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-neutral-700">
-            Phone <span className="text-red-500">*</span>
+          <label htmlFor="phone" className="block font-semibold">
+            Phone
           </label>
           <input
             id="phone"
@@ -214,13 +198,12 @@ export default function ContactForm(props?: ContactFormProps) {
             onMouseDown={removeReadOnly}
             onTouchStart={removeReadOnly}
             inputMode="numeric"
-            maxLength={10}
             value={phone}
             onChange={(e) => {
               setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
               clearFieldError("phone");
             }}
-            className="mt-0.5 block w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 shadow-sm placeholder:text-sm focus:border-accent focus:ring-1 focus:ring-accent"
+            className="field"
             aria-invalid={!!fieldErrors?.phone}
             aria-describedby={fieldErrors?.phone ? "phone-error" : undefined}
           />
@@ -229,8 +212,8 @@ export default function ContactForm(props?: ContactFormProps) {
           )}
         </div>
         <div>
-          <label htmlFor="email" className="block text-sm font-medium text-neutral-700">
-            Email <span className="text-red-500">*</span>
+          <label htmlFor="email" className="block font-semibold">
+            Email
           </label>
           <input
             id="email"
@@ -248,7 +231,7 @@ export default function ContactForm(props?: ContactFormProps) {
               setEmail(e.target.value);
               clearFieldError("email");
             }}
-            className="mt-0.5 block w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 shadow-sm placeholder:text-sm focus:border-accent focus:ring-1 focus:ring-accent"
+            className="field"
             aria-invalid={!!fieldErrors?.email}
             aria-describedby={fieldErrors?.email ? "email-error" : undefined}
           />
@@ -257,9 +240,9 @@ export default function ContactForm(props?: ContactFormProps) {
           )}
         </div>
       </div>
-      <div data-address-api="server" data-cursor-element-id="cursor-el-1">
-        <label htmlFor="suburb" className="block text-sm font-medium text-neutral-700">
-          Address <span className="text-red-500">*</span>
+      <div data-address-api="server">
+        <label htmlFor="suburb" className="block font-semibold">
+          Address
         </label>
         <AddressAutocomplete
           id="suburb"
@@ -271,7 +254,7 @@ export default function ContactForm(props?: ContactFormProps) {
           onFocus={removeReadOnly}
           onMouseDown={removeReadOnly}
           onTouchStart={removeReadOnly}
-          className="mt-0.5 block w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 shadow-sm placeholder:text-sm focus:border-accent focus:ring-1 focus:ring-accent"
+          className="field"
           aria-label="Address or suburb (suggestions from our server)"
           aria-describedby={fieldErrors?.suburb ? "suburb-error" : undefined}
           aria-invalid={!!fieldErrors?.suburb}
@@ -284,10 +267,10 @@ export default function ContactForm(props?: ContactFormProps) {
           <FieldError id="suburb-error" message={fieldErrors.suburb} />
         )}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="projectType" className="block text-sm font-medium text-neutral-700">
-            Project type <span className="text-red-500">*</span>
+          <label htmlFor="projectType" className="block font-semibold">
+            Project type
           </label>
           <CustomSelect
             id="projectType"
@@ -306,8 +289,8 @@ export default function ContactForm(props?: ContactFormProps) {
           />
         </div>
         <div>
-          <label htmlFor="service" className="block text-sm font-medium text-neutral-700">
-            Services Required <span className="text-red-500">*</span>
+          <label htmlFor="service" className="block font-semibold">
+            Services Required
           </label>
           <CustomSelect
             id="service"
@@ -327,8 +310,8 @@ export default function ContactForm(props?: ContactFormProps) {
         </div>
       </div>
       <div>
-        <label htmlFor="message" className="block text-sm font-medium text-neutral-700">
-          Message <span className="text-neutral-400">(optional)</span>
+        <label htmlFor="message" className="block font-semibold">
+          Message <span className="font-normal text-slate">(optional)</span>
         </label>
         <textarea
           id="message"
@@ -337,7 +320,7 @@ export default function ContactForm(props?: ContactFormProps) {
           rows={3}
           placeholder="Tell us about your project or enquiry..."
           value={message}
-          className="mt-0.5 block w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 shadow-sm placeholder:text-sm focus:border-accent focus:ring-1 focus:ring-accent"
+          className="field"
           aria-invalid={!!fieldErrors?.message}
           aria-describedby={fieldErrors?.message ? "message-error" : undefined}
           onChange={(e) => {
@@ -350,8 +333,8 @@ export default function ContactForm(props?: ContactFormProps) {
         )}
       </div>
       <div>
-        <label htmlFor="documents" className="block text-sm font-medium text-neutral-700">
-          Upload documents <span className="text-neutral-500 font-normal">(optional)</span>
+        <label htmlFor="documents" className="block font-semibold">
+          Upload documents <span className="font-normal text-slate">(optional)</span>
         </label>
         <input
           id="documents"
@@ -359,14 +342,14 @@ export default function ContactForm(props?: ContactFormProps) {
           type="file"
           multiple
           accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic"
-          className="mt-0.5 block w-full rounded-lg border border-neutral-300 px-3 py-2 text-neutral-900 shadow-sm file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-neutral-700 hover:file:bg-neutral-200 focus:border-accent focus:ring-1 focus:ring-accent"
+          className="field file:mr-3 file:rounded-[3px] file:border-0 file:bg-zinc file:px-3 file:py-1 file:font-semibold"
           aria-describedby="documents-hint"
         />
-        <p id="documents-hint" className="mt-0.5 text-xs text-neutral-500">
+        <p id="documents-hint" className="mt-1.5 text-sm text-slate">
           Photos and PDF files. Max 5MB per file.
         </p>
       </div>
-      <div className="flex justify-end">
+      <div>
         <SubmitButton />
       </div>
     </form>

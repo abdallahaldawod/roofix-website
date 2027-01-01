@@ -1,66 +1,20 @@
-"use client";
+type FAQItem = { question: string; answer: string };
 
-import { useState } from "react";
-
-type FAQItem = {
-  question: string;
-  answer: string;
-};
-
-type FAQAccordionProps = {
-  items: FAQItem[];
-};
-
-export default function FAQAccordion({ items }: FAQAccordionProps) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
+/** Native disclosure, so answers work without JavaScript and are found by page search. */
+export default function FAQAccordion({ items }: { items: FAQItem[] }) {
   return (
-    <div className="space-y-2">
-      {items.map((item, index) => {
-        const isOpen = openIndex === index;
-        return (
-          <div
-            key={index}
-            className="overflow-hidden rounded-lg border border-neutral-200 bg-white"
-          >
-            <button
-              type="button"
-              onClick={() => setOpenIndex(isOpen ? null : index)}
-              className="flex w-full items-center justify-between px-5 py-4 text-left font-medium text-neutral-900 hover:bg-neutral-50"
-              aria-expanded={isOpen}
-              aria-controls={`faq-answer-${index}`}
-              id={`faq-question-${index}`}
-            >
-              {item.question}
-              <svg
-                className={`h-5 w-5 shrink-0 text-neutral-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button>
-            <div
-              id={`faq-answer-${index}`}
-              role="region"
-              aria-labelledby={`faq-question-${index}`}
-              className={`grid transition-[grid-template-rows] duration-200 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-            >
-              <div className="overflow-hidden">
-                <div className="px-5 pb-4 pt-0 text-neutral-600">
-                  {item.answer}
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })}
+    <div className="border-t-2 border-ink">
+      {items.map((item, i) => (
+        <details key={item.question} name="faq" open={i === 0} className="group border-b border-line">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden">
+            {item.question}
+            <svg className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24" aria-hidden>
+              <path d="M3 8l9 9 9-9" />
+            </svg>
+          </summary>
+          <p className="max-w-[40rem] pb-6 leading-relaxed text-slate">{item.answer}</p>
+        </details>
+      ))}
     </div>
   );
 }

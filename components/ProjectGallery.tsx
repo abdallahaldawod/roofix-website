@@ -46,7 +46,8 @@ export default function ProjectGallery({ images, title }: Props) {
             key={url}
             type="button"
             onClick={() => setOpenIndex(i)}
-            className="group relative overflow-hidden rounded-xl bg-neutral-100 shadow-sm ring-1 ring-neutral-200/50 transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+            className="group relative overflow-hidden rounded-[3px] bg-zinc"
+            aria-label={`View photo ${i + 1} of ${images.length}`}
           >
             <img
               src={url}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import ServiceCard from "@/components/ServiceCard";
-import CTAButton from "@/components/CTAButton";
+import PageHero from "@/components/PageHero";
+import QuoteBand from "@/components/QuoteBand";
+import ServiceArt from "@/components/ServiceArt";
 import { getServices } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -33,37 +35,19 @@ export default async function ServicesPage() {
 
   return (
     <>
-      <section className="bg-neutral-900 px-4 py-16 text-white sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Our Services
-          </h1>
-          <p className="mt-4 text-neutral-300">
-            New roof, re-roof, roof restoration, gutters, repairs and
-            inspections across Sydney.
-          </p>
+      <PageHero
+        title="Our Services"
+        intro="New roof, re-roof, roof restoration, gutters, repairs and inspections across Sydney."
+        picture={<ServiceArt kind="re-roof" />}
+      />
+      <section className="band pb-[clamp(7rem,14vw,13rem)]">
+        <div className="wrap grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <ServiceCard key={s.slug} title={s.title} description={s.description} slug={s.slug} icon={s.icon} />
+          ))}
         </div>
       </section>
-
-      <section className="bg-neutral-50 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
-              <ServiceCard
-                key={s.slug}
-                title={s.title}
-                description={s.description}
-                href={`/services/${s.slug}`}
-                slug={s.slug}
-                icon={s.icon}
-              />
-            ))}
-          </div>
-          <div className="mt-12 text-center">
-            <CTAButton href="/contact" label="Get a free quote" trackQuoteLocation="services" />
-          </div>
-        </div>
-      </section>
+      <QuoteBand title="Not sure what your roof needs?" text="Tell us what you've noticed and we'll take a look." location="services" />
     </>
   );
 }

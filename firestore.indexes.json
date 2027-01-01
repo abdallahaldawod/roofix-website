@@ -1,28 +1,4 @@
 {
-  "indexes": [
-    {
-      "collectionGroup": "scanned_leads",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "sourceId", "order": "ASCENDING" },
-        { "fieldPath": "dedupeKey", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "lead_action_queue",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
-        { "fieldPath": "requestedAt", "order": "ASCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "lead_action_queue",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "leadId", "order": "ASCENDING" }
-      ]
-    }
-  ],
+  "indexes": [],
   "fieldOverrides": []
 }

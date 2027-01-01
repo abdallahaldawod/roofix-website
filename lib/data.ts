@@ -10,6 +10,7 @@ import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/adm
 import type { Project, Service, Testimonial } from "@/lib/firestore-types";
 import type { PageContentMap, PageId } from "@/lib/page-content";
 import { getDefaultPageContent } from "@/lib/page-content";
+import { SERVICES } from "@/lib/services";
 
 const PROJECTS_COLLECTION = "projects";
 const SERVICES_COLLECTION = "services";
@@ -30,12 +31,6 @@ const DEFAULT_PROJECT_FILTER_CATEGORIES: ProjectFilterCategory[] = [
 const MEMORY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const memoryCache = new Map<string, { data: unknown[]; expires: number }>();
 const pageDocCache = new Map<string, { data: unknown; expires: number }>();
-
-/** Call after content changes in control-centre so the next public request sees fresh data. */
-export function invalidateContentCache(): void {
-  memoryCache.clear();
-  pageDocCache.clear();
-}
 
 async function getCollectionUncached<T>(collectionId: string): Promise<T[]> {
   if (!isFirebaseAdminConfigured()) return [];
@@ -124,15 +119,14 @@ export const getProjects = cache(async (): Promise<Project[]> => {
   }
 });
 
-/** Public pages use getServices() for active only; control-centre can pass { includeInactive: true }. */
-export const getServices = cache(async (opts?: { includeInactive?: boolean }): Promise<Service[]> => {
+/** Active services only. Falls back to the built-in list when Firestore has none. */
+export const getServices = cache(async (): Promise<Service[]> => {
   try {
     const list = await getCollection<Service>(SERVICES_COLLECTION);
-    const arr = Array.isArray(list) ? list : [];
-    if (opts?.includeInactive) return arr;
+    const arr = Array.isArray(list) && list.length > 0 ? list : SERVICES;
     return arr.filter((s) => (s as { active?: boolean }).active !== false);
   } catch {
-    return [];
+    return SERVICES;
   }
 });
 
