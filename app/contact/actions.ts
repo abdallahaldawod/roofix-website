@@ -1,12 +1,9 @@
 "use server";
 
 import { headers } from "next/headers";
-import { recordConversion } from "@/lib/conversions";
 import { checkRateLimit, getClientIpFromHeaders } from "@/lib/rateLimit";
 import { getResendConfig, sendContactEmail } from "@/lib/resend";
-import { writeIncomingLead } from "@/lib/leads/incoming";
-import { processWebsiteLead } from "@/lib/leads/process-website-lead";
-import type { IncomingLeadCreate } from "@/lib/leads/types";
+import { writeIncomingLead, type IncomingLeadCreate } from "@/lib/incoming-leads";
 
 type ActionResult = {
   success: boolean;
@@ -129,16 +126,7 @@ export async function submitContactForm(
   };
 
   const incomingId = await writeIncomingLead(incomingPayload);
-  if (incomingId) {
-    try {
-      const pipelineResult = await processWebsiteLead(incomingId, incomingPayload);
-      if (!pipelineResult.ok) {
-        console.warn("[Contact] Lead pipeline skipped:", pipelineResult.skipped);
-      }
-    } catch (e) {
-      console.error("[Contact] Lead pipeline error:", e instanceof Error ? e.message : e);
-    }
-  } else {
+  if (!incomingId) {
     console.warn("[Contact] Incoming lead not saved: Firebase Admin is likely not configured.");
   }
 
@@ -165,7 +153,6 @@ export async function submitContactForm(
   );
 
   if (result.ok) {
-    await recordConversion("lead_submit");
     return { success: true };
   }
   return { success: false, error: result.error };

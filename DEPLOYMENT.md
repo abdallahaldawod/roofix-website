@@ -1,6 +1,6 @@
 # Production deployment (Firebase App Hosting)
 
-Use the **same Firebase project and APIs** as local so production behaves like local: same Firestore, Storage, and Auth.
+Use the **same Firebase project and APIs** as local so production behaves like local: same Firestore and Storage.
 
 ## 1. Create secrets in Google Cloud
 
@@ -11,9 +11,6 @@ In [Google Cloud Console](https://console.cloud.google.com/) → **Security** �
 | `RESEND_API_KEY` | `re_xxxx...` | [Resend API keys](https://resend.com/api-keys) |
 | `GOOGLE_PLACES_API_KEY` | Your API key | Google Cloud Console → APIs & Services → Credentials (enable Places API) |
 | `FIREBASE_SERVICE_ACCOUNT_KEY` | Full JSON on one line | Firebase Console → Project settings → Service accounts → Generate new key. Then: `node -e "console.log(JSON.stringify(require('./path/to/key.json')))"` |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Web app API key | Firebase Console → Project settings → General → Your apps → Web app config |
-| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Sender ID | Same Web app config |
-| `NEXT_PUBLIC_FIREBASE_APP_ID` | App ID | Same Web app config |
 
 Use the **same** Firebase project as local (`roofix-768a5`). Copy values from your `.env.local` if you prefer.
 
@@ -23,9 +20,6 @@ Use the **same** Firebase project as local (`roofix-768a5`). Copy values from yo
 firebase apphosting:secrets:grantaccess RESEND_API_KEY --backend roofix-website --location us-east4 --project roofix-768a5
 firebase apphosting:secrets:grantaccess GOOGLE_PLACES_API_KEY --backend roofix-website --location us-east4 --project roofix-768a5
 firebase apphosting:secrets:grantaccess FIREBASE_SERVICE_ACCOUNT_KEY --backend roofix-website --location us-east4 --project roofix-768a5
-firebase apphosting:secrets:grantaccess NEXT_PUBLIC_FIREBASE_API_KEY --backend roofix-website --location us-east4 --project roofix-768a5
-firebase apphosting:secrets:grantaccess NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID --backend roofix-website --location us-east4 --project roofix-768a5
-firebase apphosting:secrets:grantaccess NEXT_PUBLIC_FIREBASE_APP_ID --backend roofix-website --location us-east4 --project roofix-768a5
 ```
 
 Then redeploy. See [Configure secret parameters](https://firebase.google.com/docs/app-hosting/configure#secret-parameters).
@@ -41,23 +35,21 @@ npx firebase-tools deploy --only firestore
 
 This applies:
 
-- **Firestore:** public read; create/update/delete only for signed-in admins (`users/{uid}.role == "admin"`).
-- **Storage:** `content/**` public read; write only when signed in (control-centre uploads).
+- **Firestore:** no browser access. The server uses the service account, which bypasses the rules.
+- **Storage:** `content/**` public read; no browser uploads.
 
-## 3. GA4: public site + control-centre Analytics
+## 3. GA4
 
 - **`NEXT_PUBLIC_GA4_ID`** (e.g. `G-XXXX`): Measurement ID for the **public site**. Enables page views and conversion events (lead_submit, call_click, quote_click). Safe to expose.
-- **`GA4_PROPERTY_ID`** (numeric): Used by the **control-centre Analytics** page (`/control-centre/analytics`) to fetch metrics via the Google Analytics Data API and show a custom dashboard (summary cards + trend chart). Set in `apphosting.yaml` or env; keep the value private (server-only).
-  - **Setup:** In [Google Cloud Console](https://console.cloud.google.com/) (same project as Firebase), enable **Google Analytics Data API**. In GA4 → Admin → Property → **Property access management**, add your **Firebase service account** email (from the key JSON) as a **Viewer**. The Property ID is in GA4 Admin → Property settings (numeric, e.g. `123456789`).
 
 ## 4. (Optional) Adjust production env in `apphosting.yaml`
 
 - `CONTACT_FORM_TO_EMAIL` and `CONTACT_FORM_FROM_EMAIL` are set for Roofix; change if needed.
-- `FIREBASE_PROJECT_ID` and the `NEXT_PUBLIC_FIREBASE_*` value entries are set for `roofix-768a5`. If you use another project, update them (and create secrets for any you switch to secret).
+- `FIREBASE_PROJECT_ID` is set for `roofix-768a5`. If you use another project, update it.
 
 ## 5. Deploy the app
 
-Deploy via Firebase App Hosting (Git integration or CLI). The build will read env and secrets; the app will use the same Firestore, Storage, and Auth as local.
+Deploy via Firebase App Hosting (Git integration or CLI). The build will read env and secrets; the app will use the same Firestore and Storage as local.
 
 ---
 
@@ -67,7 +59,7 @@ Deploy via Firebase App Hosting (Git integration or CLI). The build will read en
 2. **DebugView:** In GA4 → Admin → DebugView, add `?debug_mode=true` to the URL of your site (or use the Chrome extension “Google Analytics Debugger”) and trigger a conversion (submit contact form, click Call, or click a quote CTA). You should see `lead_submit`, `call_click`, or `quote_click` with optional `location` parameter.
 3. **Tag Assistant / GA Debugger:** Use [Tag Assistant](https://tagassistant.google.com/) or the “Google Analytics Debugger” Chrome extension to confirm the GA4 tag loads and events fire. No secrets are sent; only the Measurement ID and event data go to Google.
 
-**Summary:** Create the 6 secrets in Secret Manager, set `NEXT_PUBLIC_GA4_ID` and `GA4_PROPERTY_ID` for production (and enable Google Analytics Data API + add service account to GA4), deploy Firestore + Storage rules, then deploy the app. APIs and storage in production are the same as local.
+**Summary:** Create the 3 secrets in Secret Manager, set `NEXT_PUBLIC_GA4_ID` for production, deploy Firestore + Storage rules, then deploy the app. APIs and storage in production are the same as local.
 
 ---
 

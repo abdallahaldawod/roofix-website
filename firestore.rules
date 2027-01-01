@@ -1,65 +1,10 @@
 rules_version = '2';
+// The website reads and writes only from the server (Admin SDK), which bypasses these rules.
+// Edit content in the Firebase console. No browser access is needed.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-    match /projects/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-    match /services/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-    match /testimonials/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-    match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if false;
-    }
-    match /config/{docId} {
-      allow read: if request.auth != null;
-      allow write: if isAdmin();
-    }
-    match /pages/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-    match /conversions/{docId} {
+    match /{document=**} {
       allow read, write: if false;
-    }
-    match /lead_sources/{docId} {
-      allow read, write: if isAdmin();
-    }
-    match /lead_rule_sets/{docId} {
-      allow read, write: if isAdmin();
-    }
-    match /incoming_leads/{docId} {
-      allow read, write: if false;
-    }
-    match /scanned_leads/{docId} {
-      allow read, write: if false;
-    }
-    match /lead_activity/{docId} {
-      allow read, write: if isAdmin();
-    }
-    match /lead_settings/{docId} {
-      allow read, write: if isAdmin();
-    }
-    match /push_subscriptions/{docId} {
-      allow read, write: if false;
-    }
-    match /lead_action_queue/{docId} {
-      allow read: if isAdmin();
-      allow write: if false;
-    }
-    match /hipages_jobs/{docId} {
-      allow read, write: if isAdmin();
     }
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Default projects shown on the website when Firestore is empty.
- * Used as fallback in public pages and for "Import default projects" in control centre.
+ * Used as fallback in public pages.
  */
 
 import type { Project } from "@/lib/firestore-types";

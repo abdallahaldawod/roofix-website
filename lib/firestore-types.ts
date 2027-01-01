@@ -1,5 +1,5 @@
 /**
- * Shared Firestore document types for projects, services, testimonials, users.
+ * Shared Firestore document types for projects, services, testimonials.
  */
 
 /** Default categories; project filter tabs and project.category can use these or custom values from config. */
@@ -160,13 +160,4 @@ export type Testimonial = {
   order?: number;
   createdAt?: { _seconds: number };
   updatedAt?: { _seconds: number };
-};
-
-export type UserRole = "admin";
-
-export type UserDoc = {
-  uid: string;
-  email: string;
-  role: UserRole;
-  createdAt?: { _seconds: number };
 };
