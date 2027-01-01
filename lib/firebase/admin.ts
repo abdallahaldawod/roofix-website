@@ -89,11 +89,6 @@ function getAdminApp() {
   });
 }
 
-export function getAdminAuth() {
-  const { getAuth } = require("firebase-admin/auth") as typeof import("firebase-admin/auth");
-  return getAuth(getAdminApp());
-}
-
 /** Returns null if Firebase Admin is misconfigured so the data layer can return [] instead of throwing (avoids 500 in production). */
 export function getAdminFirestore() {
   try {

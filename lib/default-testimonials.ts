@@ -1,6 +1,6 @@
 /**
  * Default testimonials shown on the website when Firestore is empty.
- * Used as fallback on the home page and for "Import default testimonials" in control centre.
+ * Used as fallback on the home page.
  */
 
 import type { Testimonial } from "@/lib/firestore-types";

@@ -20,17 +20,6 @@ export default function TrackedPhoneLink({
 }: TrackedPhoneLinkProps) {
   const handleClick = () => {
     trackCallClick(location);
-    const payload = JSON.stringify({ type: "call_click", location });
-    if (typeof navigator.sendBeacon === "function") {
-      navigator.sendBeacon("/api/conversion", new Blob([payload], { type: "application/json" }));
-    } else {
-      fetch("/api/conversion", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: payload,
-        keepalive: true,
-      }).catch(() => {});
-    }
   };
 
   return (

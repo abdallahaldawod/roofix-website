@@ -108,7 +108,7 @@ export default async function HomePageContent() {
         </div>
       </section>
 
-      {/* Services – from Firestore (control centre). Requires FIREBASE_SERVICE_ACCOUNT_KEY in env. */}
+      {/* Services – from Firestore. Requires FIREBASE_SERVICE_ACCOUNT_KEY in env. */}
       <ServicesSection services={serviceList} />
 
       {/* How it works - vertical on mobile, horizontal on md+ */}
